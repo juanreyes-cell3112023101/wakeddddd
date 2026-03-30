@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAKED</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:black;
+  color:white;
+}
+
+/* LOGO */
+.logo {
+  text-align:center;
+  font-size:80px;
+  margin-top:20px;
+  text-shadow:0 0 10px cyan,0 0 40px cyan;
+}
+
+/* BUSCADOR */
+.search {
+  text-align:center;
+  margin:20px;
+}
+.search input {
+  padding:10px;
+  width:60%;
+}
+
+/* PRODUCTOS */
+.container {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:20px;
+}
+
+.producto {
+  border:2px solid cyan;
+  padding:15px;
+  border-radius:20px;
+  width:220px;
+  text-align:center;
+  transition:.3s;
+}
+.producto:hover {
+  transform:scale(1.05);
+  box-shadow:0 0 20px cyan;
+}
+
+/* BOTONES */
+button {
+  background:cyan;
+  border:none;
+  padding:8px;
+  margin:3px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* CARRITO */
+#carrito {
+  margin:20px;
+  border-top:2px solid cyan;
+  padding-top:10px;
+}
+
+/* CONTACTO */
+.contacto {
+  text-align:center;
+  margin-top:40px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">WAKED</div>
+<p style="text-align:center;color:gray;">tu marca tu estilo</p>
+
+<div class="search">
+<input type="text" id="buscar" placeholder="buscar producto..." onkeyup="filtrar()">
+</div>
+
+<div class="container" id="productos"></div>
+
+<div id="carrito">
+<h2>Carrito</h2>
+<ul id="lista"></ul>
+<h3>Total: $<span id="total">0</span></h3>
+<button onclick="comprar()">Comprar por WhatsApp</button>
+</div>
+
+<div class="contacto">
+<p>✔ pago seguro</p>
+<p>contáctanos ↓</p>
+<p>Instagram: waked_streetwear</p>
+<p>Facebook: waked streetwear</p>
+<p>TikTok: waked_streetwear</p>
+<p>YouTube: waked streetwear</p>
+<p>WhatsApp: 3212023101</p>
+</div>
+
+<script>
+let productos = [
+ {nombre:"t-shirt oversise",precio:20},
+ {nombre:"hoddie street wear",precio:35},
+ {nombre:"jean baggy negro",precio:40}
+];
+
+let carrito = [];
+
+function mostrar(){
+ let cont = document.getElementById("productos");
+ cont.innerHTML="";
+ productos.forEach(p=>{
+  cont.innerHTML+=`
+  <div class="producto">
+    <h3>${p.nombre}</h3>
+    <img src="https://via.placeholder.com/200"><br>
+    <select>
+      <option>XS</option><option>S</option><option>M</option>
+      <option>L</option><option>XL</option><option>XXXL</option>
+    </select><br>
+    <button onclick="agregar('${p.nombre}',${p.precio})">Agregar</button>
+  </div>`;
+ });
+}
+
+function agregar(nombre,precio){
+ let item = carrito.find(p=>p.nombre==nombre);
+ if(item){
+   item.cantidad++;
+ }else{
+   carrito.push({nombre,precio,cantidad:1});
+ }
+ actualizar();
+}
+
+function actualizar(){
+ let lista = document.getElementById("lista");
+ lista.innerHTML="";
+ let total=0;
+
+ carrito.forEach(p=>{
+  total+=p.precio*p.cantidad;
+  lista.innerHTML+=`
+   <li>
+    ${p.nombre} x${p.cantidad} - $${p.precio*p.cantidad}
+    <button onclick="sumar('${p.nombre}')">+</button>
+    <button onclick="restar('${p.nombre}')">-</button>
+    <button onclick="eliminar('${p.nombre}')">x</button>
+   </li>`;
+ });
+
+ document.getElementById("total").textContent=total;
+}
+
+function sumar(nombre){
+ carrito.find(p=>p.nombre==nombre).cantidad++;
+ actualizar();
+}
+
+function restar(nombre){
+ let p=carrito.find(p=>p.nombre==nombre);
+ p.cantidad--;
+ if(p.cantidad<=0) eliminar(nombre);
+ actualizar();
+}
+
+function eliminar(nombre){
+ carrito = carrito.filter(p=>p.nombre!=nombre);
+ actualizar();
+}
+
+function comprar(){
+ let texto="Hola quiero comprar:%0A";
+ carrito.forEach(p=>{
+  texto+=`${p.nombre} x${p.cantidad}%0A`;
+ });
+ window.open(`https://wa.me/3212023101?text=${texto}`);
+}
+
+function filtrar(){
+ let valor=document.getElementById("buscar").value.toLowerCase();
+ let cards=document.querySelectorAll(".producto");
+
+ cards.forEach(card=>{
+  card.style.display = card.innerText.toLowerCase().includes(valor) ? "block":"none";
+ });
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
